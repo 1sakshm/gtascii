@@ -9,6 +9,10 @@ colour.
 The engine, server and client are written from scratch in C++17, with no
 third-party dependencies.
 
+**Website, clips and notes:** https://gtascii.pages.dev ·
+**Technical note** (rendering pipeline, frame time against triangle count,
+bandwidth per player, mesh validation): [`docs/TECHNICAL_NOTE.md`](docs/TECHNICAL_NOTE.md)
+
 ## Install and play
 
 ```sh

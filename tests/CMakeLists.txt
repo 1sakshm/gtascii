@@ -10,6 +10,7 @@ add_executable(engine_tests
     TestJson.cpp
     TestMath.cpp
     TestMeshRender.cpp
+    TestMeshDegenerate.cpp
     TestNetwork.cpp
     TestPresenterRoundTrip.cpp
     TestRooms.cpp

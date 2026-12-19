@@ -52,6 +52,7 @@ add_subdirectory(client)
 
 if(AV_BUILD_DEMOS)
     add_subdirectory(demos)
+    add_subdirectory(tools)
 endif()
 
 if(AV_BUILD_TESTS)
