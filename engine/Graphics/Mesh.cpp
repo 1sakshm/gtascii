@@ -21,6 +21,36 @@ void Mesh::clear()
     bounds = AABB{};
 }
 
+MeshReport validateMesh(const Mesh& mesh, float areaEpsilon)
+{
+    MeshReport r;
+    const std::size_t nv = mesh.vertices.size();
+    r.indexCountNotMultipleOf3 = mesh.indices.size() % 3 != 0;
+    r.triangles = mesh.indices.size() / 3;
+    r.materialCountMismatch = mesh.triangleMaterials.size() != r.triangles;
+    auto finite = [](const Vec3& v) { return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z); };
+    for (const Vertex& v : mesh.vertices) {
+        if (!finite(v.position) || !finite(v.normal)) ++r.nonFiniteVertices;
+        else if (!mesh.bounds.contains(v.position)) r.boundsCoverVertices = false;
+    }
+    std::vector<bool> used(nv, false);
+    for (std::size_t t = 0; t < r.triangles; ++t) {
+        const std::uint32_t i[3] = {mesh.indices[t * 3], mesh.indices[t * 3 + 1], mesh.indices[t * 3 + 2]};
+        bool inRange = true;
+        for (const std::uint32_t k : i) {
+            if (k >= nv) { ++r.badIndices; inRange = false; }
+            else used[k] = true;
+        }
+        if (!inRange) continue;
+        if (i[0] == i[1] || i[1] == i[2] || i[0] == i[2]) { ++r.degenerateTriangles; continue; }
+        const Vec3& a = mesh.vertices[i[0]].position;
+        const Vec3 n = cross(mesh.vertices[i[1]].position - a, mesh.vertices[i[2]].position - a);
+        if (dot(n, n) <= areaEpsilon) ++r.degenerateTriangles;
+    }
+    for (const bool u : used) if (!u) ++r.unusedVertices;
+    return r;
+}
+
 std::uint32_t MeshBuilder::addVertex(const Mat4& xf, const Mat3& nxf, const Vec3& p, const Vec3& n)
 {
     mesh_.vertices.push_back({xf.transformPoint(p), normalize(nxf * n)});

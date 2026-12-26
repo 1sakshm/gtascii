@@ -28,6 +28,26 @@ struct Mesh {
     void clear();
 };
 
+// Structural check of a mesh, for meshes that come from files or other code.
+// Errors (ok() == false) would make the renderer read out of bounds or
+// produce NaN depths; degenerate (zero-area) triangles are legal, because the
+// rasteriser skips them, but are counted so tools can report them.
+struct MeshReport {
+    std::size_t triangles = 0;
+    bool indexCountNotMultipleOf3 = false; // indices.size() % 3 != 0
+    bool materialCountMismatch = false;    // triangleMaterials.size() != indices.size() / 3
+    std::size_t badIndices = 0;            // index >= vertices.size()
+    std::size_t nonFiniteVertices = 0;     // NaN or infinite position or normal
+    std::size_t degenerateTriangles = 0;   // repeated index or (near) zero area
+    std::size_t unusedVertices = 0;        // referenced by no triangle
+    bool boundsCoverVertices = true;       // stored bounds contain every vertex
+    bool ok() const
+    {
+        return !indexCountNotMultipleOf3 && !materialCountMismatch && badIndices == 0 && nonFiniteVertices == 0;
+    }
+};
+MeshReport validateMesh(const Mesh& mesh, float areaEpsilon = 1e-12f);
+
 // Appends procedural geometry to a mesh. Every shape takes an optional
 // transform applied to positions (and, correctly, to normals).
 class MeshBuilder {
